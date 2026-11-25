@@ -17,4 +17,41 @@ fi
 
 OS=$(uname)
 
-echo "System Health Monitor ($OS)"
+# Выводит строку результата
+report() {
+    status=$1
+    message=$2
+    line="[$(date '+%Y-%m-%d %H:%M:%S')] $(printf '%-5s' "$status") $message"
+    echo "$line"
+}
+
+# Сравнивает значение с порогом: OK или WARN
+check_limit() {
+    name=$1
+    value=$2
+    limit=$3
+    if [ -z "$value" ]; then
+        report "FAIL" "$name: could not get value"
+    elif [ "$value" -gt "$limit" ]; then
+        report "WARN" "$name: $value% (limit $limit%)"
+    else
+        report "OK" "$name: $value%"
+    fi
+}
+
+check_cpu() {
+    if [ "$OS" = "Darwin" ]; then
+        # Берём второй замер, первый на macOS неточный
+        idle=$(top -l 2 -n 0 | grep "CPU usage" | tail -1 | awk '{print $7}' | cut -d'%' -f1)
+    else
+        idle=$(top -bn2 -d 0.5 | grep "Cpu(s)" | tail -1 | awk -F',' '{for (i = 1; i <= NF; i++) if ($i ~ /id/) print $i + 0}')
+    fi
+    if [ -z "$idle" ]; then
+        cpu=""
+    else
+        cpu=$(awk -v idle="$idle" 'BEGIN {printf "%d", 100 - idle}')
+    fi
+    check_limit "CPU" "$cpu" "$CPU_LIMIT"
+}
+
+check_cpu
