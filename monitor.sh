@@ -70,5 +70,11 @@ check_memory() {
     check_limit "Memory" "$mem" "$MEM_LIMIT"
 }
 
+check_disk() {
+    disk=$(df -P "$DISK_PATH" | tail -1 | awk '{print $5}' | cut -d'%' -f1)
+    check_limit "Disk" "$disk" "$DISK_LIMIT"
+}
+
 check_cpu
 check_memory
+check_disk
