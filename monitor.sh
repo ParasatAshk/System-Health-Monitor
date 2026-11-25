@@ -54,4 +54,21 @@ check_cpu() {
     check_limit "CPU" "$cpu" "$CPU_LIMIT"
 }
 
+check_memory() {
+    if [ "$OS" = "Darwin" ]; then
+        page_size=$(vm_stat | head -1 | awk '{print $8}')
+        total=$(sysctl -n hw.memsize)
+        # Занятая память = active + wired + compressed (в страницах)
+        mem=$(vm_stat | awk -v ps="$page_size" -v total="$total" '
+            /Pages active/ {a = $3}
+            /Pages wired down/ {w = $4}
+            /Pages occupied by compressor/ {c = $5}
+            END {printf "%d", (a + w + c) * ps / total * 100}')
+    else
+        mem=$(free | awk '/Mem:/ {printf "%d", $3 / $2 * 100}')
+    fi
+    check_limit "Memory" "$mem" "$MEM_LIMIT"
+}
+
 check_cpu
+check_memory
