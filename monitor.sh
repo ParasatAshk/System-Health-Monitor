@@ -96,7 +96,13 @@ check_sites() {
 
         case "$code" in
             2??|3??)
-                report "OK" "$host: $code, ${seconds}s"
+                # Сравниваем дробные числа через awk, bash так не умеет
+                slow=$(awk -v t="$seconds" -v limit="$SLOW_LIMIT" 'BEGIN {if (t > limit) print "yes"}')
+                if [ "$slow" = "yes" ]; then
+                    report "WARN" "$host: $code, ${seconds}s (slow response)"
+                else
+                    report "OK" "$host: $code, ${seconds}s"
+                fi
                 ;;
             000)
                 report "FAIL" "$host: no response"
