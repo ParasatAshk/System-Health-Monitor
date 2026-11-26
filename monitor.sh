@@ -75,6 +75,18 @@ check_disk() {
     check_limit "Disk" "$disk" "$DISK_LIMIT"
 }
 
+check_processes() {
+    running=$(ps -A -o comm=)
+    for name in $PROCESSES; do
+        if echo "$running" | grep -q -w "$name"; then
+            report "OK" "Process $name: running"
+        else
+            report "FAIL" "Process $name: not running"
+        fi
+    done
+}
+
 check_cpu
 check_memory
 check_disk
+check_processes
