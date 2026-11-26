@@ -86,7 +86,30 @@ check_processes() {
     done
 }
 
+check_sites() {
+    for url in $SITES; do
+        host=$(echo "$url" | awk -F/ '{print $3}')
+        # curl выводит только код ответа и время в секундах
+        result=$(curl -s -o /dev/null -w "%{http_code} %{time_total}" --max-time "$TIMEOUT" "$url")
+        code=$(echo "$result" | awk '{print $1}')
+        seconds=$(echo "$result" | awk '{printf "%.1f", $2}')
+
+        case "$code" in
+            2??|3??)
+                report "OK" "$host: $code, ${seconds}s"
+                ;;
+            000)
+                report "FAIL" "$host: no response"
+                ;;
+            *)
+                report "FAIL" "$host: $code, ${seconds}s"
+                ;;
+        esac
+    done
+}
+
 check_cpu
 check_memory
 check_disk
 check_processes
+check_sites
