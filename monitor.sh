@@ -1,6 +1,8 @@
 #!/bin/bash
 # System Health Monitor: проверка CPU, памяти, диска, процессов и сайтов
 
+# В cron PATH короткий, добавляем нужные папки
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 # Чтобы в дробных числах была точка, а не запятая
 export LC_ALL=C
 
