@@ -17,12 +17,15 @@ fi
 
 OS=$(uname)
 
-# Выводит строку результата
+mkdir -p "$(dirname "$LOG_FILE")"
+
+# Пишет строку результата в консоль и в лог
 report() {
     status=$1
     message=$2
     line="[$(date '+%Y-%m-%d %H:%M:%S')] $(printf '%-5s' "$status") $message"
     echo "$line"
+    echo "$line" >> "$LOG_FILE"
 }
 
 # Сравнивает значение с порогом: OK или WARN
