@@ -16,6 +16,9 @@ fi
 . "$CONFIG"
 
 OS=$(uname)
+OK_COUNT=0
+WARN_COUNT=0
+FAIL_COUNT=0
 
 mkdir -p "$(dirname "$LOG_FILE")"
 
@@ -26,6 +29,14 @@ report() {
     line="[$(date '+%Y-%m-%d %H:%M:%S')] $(printf '%-5s' "$status") $message"
     echo "$line"
     echo "$line" >> "$LOG_FILE"
+
+    if [ "$status" = "OK" ]; then
+        OK_COUNT=$((OK_COUNT + 1))
+    elif [ "$status" = "WARN" ]; then
+        WARN_COUNT=$((WARN_COUNT + 1))
+    else
+        FAIL_COUNT=$((FAIL_COUNT + 1))
+    fi
 }
 
 # Сравнивает значение с порогом: OK или WARN
@@ -122,3 +133,12 @@ check_memory
 check_disk
 check_processes
 check_sites
+
+summary="Summary: $OK_COUNT OK, $WARN_COUNT WARN, $FAIL_COUNT FAIL"
+echo "$summary"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] $summary" >> "$LOG_FILE"
+
+# Код выхода 1, если что-то упало (удобно для cron и CI)
+if [ "$FAIL_COUNT" -gt 0 ]; then
+    exit 1
+fi
