@@ -87,7 +87,12 @@ check_memory() {
 }
 
 check_disk() {
-    disk=$(df -P "$DISK_PATH" | tail -1 | awk '{print $5}' | cut -d'%' -f1)
+    path=$DISK_PATH
+    # На macOS "/" это системный том, файлы пользователя лежат на Data
+    if [ "$OS" = "Darwin" ] && [ "$path" = "/" ] && [ -d /System/Volumes/Data ]; then
+        path="/System/Volumes/Data"
+    fi
+    disk=$(df -P "$path" | tail -1 | awk '{print $5}' | cut -d'%' -f1)
     check_limit "Disk" "$disk" "$DISK_LIMIT"
 }
 
