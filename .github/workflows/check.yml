@@ -1,0 +1,24 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run shellcheck
+        run: shellcheck -x monitor.sh install_cron.sh
+
+      - name: Run monitor.sh
+        run: |
+          # На Ubuntu нет launchd, проверяем процессы, которые там точно есть
+          sed -i 's/^PROCESSES=.*/PROCESSES="bash systemd"/' config.conf
+          ./monitor.sh
+
+      - name: Show log
+        if: always()
+        run: cat logs/monitor.log
