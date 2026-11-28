@@ -1,0 +1,14 @@
+[2026-11-28 20:10:01] OK    CPU: 23%
+[2026-11-28 20:10:01] OK    Memory: 64%
+[2026-11-28 20:10:01] WARN  Disk: 85% (limit 80%)
+[2026-11-28 20:10:02] OK    Process launchd: running
+[2026-11-28 20:10:02] OK    Process syslogd: running
+[2026-11-28 20:10:35] WARN  finance-tracker-m8nr.onrender.com: 302, 32.8s (slow response)
+[2026-11-28 20:10:35] Summary: 4 OK, 2 WARN, 0 FAIL
+[2026-11-28 20:20:01] OK    CPU: 18%
+[2026-11-28 20:20:01] OK    Memory: 63%
+[2026-11-28 20:20:01] WARN  Disk: 85% (limit 80%)
+[2026-11-28 20:20:02] OK    Process launchd: running
+[2026-11-28 20:20:02] OK    Process syslogd: running
+[2026-11-28 20:20:02] OK    finance-tracker-m8nr.onrender.com: 302, 0.4s
+[2026-11-28 20:20:02] Summary: 5 OK, 1 WARN, 0 FAIL
